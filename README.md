@@ -15,7 +15,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # production-сборка
 npm run preview
-npm run textures:ktx2   # пересобрать KTX2-атласы (см. ниже)
+npm run textures:ktx2   # пересобрать KTX2-атласы (нужны basisu + sharp, см. ниже)
 ```
 
 Стек: React 19, TypeScript, Vite, three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing, GSAP, zustand. Текстуры — 4K/2K JPEG + **KTX2 (Basis/ETC1S)** для GPU.
@@ -103,7 +103,7 @@ npm run textures:ktx2 -- --force
 
 - Цветовые карты кодируются в ETC1S (`-ktx2 -mipmap -q 180`), нормали — в UASTC (`-normal_map -linear`).
 - 8K-исходники лежат в `textures-src/` и в сборку не попадают; для 4K-карт они заранее уменьшены через `sharp` до 4096 px.
-- `basisu` и `sharp` — dev-зависимости, нужны только для пересборки текстур. Готовые KTX2 уже лежат в репозитории; если `basisu` не ставится на вашей платформе, используйте `npm install --ignore-scripts` и запускайте пайплайн на машине с бинарником.
+- `basisu` и `sharp` не входят в основные зависимости, чтобы `npm install` не тянул нативные сборщики. Для пересборки текстур: `npm i -D basisu sharp --ignore-scripts`, затем `npm run textures:ktx2`. Готовые KTX2 уже лежат в репозитории.
 - Рантайм: `src/utils/textures.ts` сначала грузит KTX2, при ошибке/таймауте (9 с) — оригинальный JPEG. Транскодер отдаётся из `public/basis/`.
 
 ## Производительность
