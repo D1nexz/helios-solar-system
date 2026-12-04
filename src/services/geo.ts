@@ -1,3 +1,5 @@
+import { publicUrl } from '../utils/publicUrl'
+
 export interface RegionInfo {
   lat: number
   lon: number
@@ -73,7 +75,7 @@ async function fetchJson<T>(url: string, timeoutMs = 9000): Promise<T | null> {
 
 async function loadCountries(): Promise<CountryFeature[]> {
   if (!countriesPromise) {
-    countriesPromise = fetch('/data/countries.geojson')
+    countriesPromise = fetch(publicUrl('/data/countries.geojson'))
       .then((r) => (r.ok ? r.json() : { features: [] }))
       .then((data: { features: CountryFeature[] }) => data.features ?? [])
       .catch(() => [])
