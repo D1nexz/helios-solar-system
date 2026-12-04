@@ -70,7 +70,7 @@ class SmartTextureLoader extends Loader<Texture> {
     }
 
     // A worker failure can leave the promise pending forever — never block the scene on it.
-    timer = setTimeout(fallback, 9000)
+    timer = setTimeout(fallback, 6000)
 
     try {
       const transcoder = getTranscoder(this.gl)
@@ -82,14 +82,19 @@ class SmartTextureLoader extends Loader<Texture> {
   }
 }
 
-export function useSmartTexture(url: string): Texture
-export function useSmartTexture(url: string[]): Texture[]
-export function useSmartTexture(url: string | string[]): Texture | Texture[] {
-  const gl = useThree((state) => state.gl)
+export function getSmartTextureLoader(gl: WebGLRenderer): SmartTextureLoader {
   let loader = smartLoaders.get(gl)
   if (!loader) {
     loader = new SmartTextureLoader(gl)
     smartLoaders.set(gl, loader)
   }
+  return loader
+}
+
+export function useSmartTexture(url: string): Texture
+export function useSmartTexture(url: string[]): Texture[]
+export function useSmartTexture(url: string | string[]): Texture | Texture[] {
+  const gl = useThree((state) => state.gl)
+  const loader = getSmartTextureLoader(gl)
   return useLoader(loader, url as string) as Texture | Texture[]
 }

@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { AdaptiveDpr, AdaptiveEvents, Preload } from '@react-three/drei'
 import * as THREE from 'three'
 import { SolarSystem } from './scenes/SolarSystem'
+import { TexturePreloader } from './scenes/TexturePreloader'
 import { Effects } from './scenes/Effects'
 import { CameraRig } from './systems/CameraRig'
 import { Hud } from './ui/Hud'
@@ -28,6 +29,7 @@ export default function App() {
       >
         <color attach="background" args={['#02040a']} />
         <Suspense fallback={null}>
+          <TexturePreloader />
           <SolarSystem />
           <CameraRig />
           <Effects />
