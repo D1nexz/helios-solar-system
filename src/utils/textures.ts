@@ -14,6 +14,14 @@ const loaders = new WeakMap<WebGLRenderer, KTX2Loader>()
 const smartLoaders = new WeakMap<WebGLRenderer, SmartTextureLoader>()
 const fallbacks = new WeakMap<WebGLRenderer, TextureLoader>()
 
+/**
+ * GitHub Pages' static CDN does not play well with the Basis worker; the KTX2
+ * path stays enabled everywhere else (and locally) so the pipeline is fully
+ * usable, while the public demo loads the original JPEGs in parallel.
+ */
+const KTX2_ENABLED =
+  typeof window === 'undefined' || !window.location.hostname.endsWith('github.io')
+
 function ktx2Url(url: string): string | null {
   const match = url.match(/\/([^/]+)\.(jpe?g|png)$/i)
   return match ? `${KTX2_DIR}${match[1]}.ktx2` : null
@@ -42,7 +50,7 @@ class SmartTextureLoader extends Loader<Texture> {
     onProgress?: (event: ProgressEvent) => void,
     onError?: (error: unknown) => void,
   ): void {
-    const compressed = ktx2Url(url)
+    const compressed = KTX2_ENABLED ? ktx2Url(url) : null
     const textureLoader = fallbacks.get(this.gl) ?? new TextureLoader(this.manager)
     fallbacks.set(this.gl, textureLoader)
     textureLoader.setCrossOrigin(this.crossOrigin)
